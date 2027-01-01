@@ -1,7 +1,7 @@
 # Horizon Content Mod Manifest for RustBM.
 id = "rustbm"
 name = "RustBM"
-version = "0.1.1"
+version = "0.1.2"
 api = "0.2"
 description = "Content pack declaring blocks, items, models, recipes and assets for RustBM."
 authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
