@@ -6,6 +6,7 @@ description = """
 
 Explosives, missiles, radar and sentries.
 
+Based on [ICBM](https://github.com/BuiltBrokenModding/ICBM-Classic) by Calclavia.
 """
 authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 license = "MIT"
