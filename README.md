@@ -1,6 +1,6 @@
 # RustBM
 
-The original was read, decompiled, to learn how it behaves. The textures and sounds are new; the missile shapes are the original's.
+Explosives, missiles, radar and sentries.
 
 ## Screenshots
 
