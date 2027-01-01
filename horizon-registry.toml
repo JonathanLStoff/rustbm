@@ -1,0 +1,13 @@
+# Horizon Mod Registry page metadata for RustBM.
+name = "RustBM"
+summary = "Rekkit port of ICBM 1.0.6.168 (Minecraft 1.4.7, by Calclavia): explosives, missiles, radar and sentries."
+description = """
+# RustBM
+
+Rekkit port of ICBM 1.0.6.168 (Minecraft 1.4.7, by Calclavia): explosives, missiles, radar and sentries.
+
+The original was read, decompiled, to learn how it behaves. The textures and sounds are new; the missile shapes are the original's.
+"""
+authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
+license = "MIT"
+categories = ["technology", "equipment"]

@@ -1,0 +1,16 @@
+[package]
+name = "rustbm"
+version = "0.1.1"
+edition = "2021"
+authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
+description = "RustBM: explosives, missiles, radar and sentries, for Rekkit."
+license = "MIT"
+repository = "https://github.com/JonathanLStoff/rustbm"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rekkit_core = { path = "../../crates/rekkit_core" }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
