@@ -17,6 +17,8 @@ Install `rustbm` from the **Horizon Launcher** Mods browser or download the late
 
 Based on [ICBM](https://github.com/BuiltBrokenModding/ICBM-Classic) by Calclavia. Continued as ICBM-Classic by DarkGuardsman and Built Broken Modding.
 
+Includes code from ICBM-Classic, Copyright (c) 2023 Built Broken Modding, under the [MIT licence](https://github.com/JonathanLStoff/rustbm/blob/main/NOTICE).
+
 ## Contributors
 
 - **Jonathan Stoff** ([@JonathanLStoff](https://github.com/JonathanLStoff))

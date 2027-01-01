@@ -6,27 +6,29 @@ const LONGEST: usize = 23;
 
 const KEPT: usize = 22;
 
-const UNKNOWN: &str = "Unkown Command.";
-const RULE: &str = "----------------------";
-const HELP_RULE: &str = "-----------------------";
+const DENIED: &str = "Your rank is too low.";
+const UNKNOWN: &str = "Not a command. See help";
 
 const HELP: [(&str, AccessLevel, &[&str]); 4] = [
-    ("get", AccessLevel::None, &["get owner", "get position"]),
+    ("get", AccessLevel::None, &["get owner: who runs it", "get position: where"]),
     (
         "access",
         AccessLevel::Basic,
         &[
-            "access set ~root [pass]",
-            "access set username level",
-            "access ?",
+            "access ?: your own rank",
+            "access set NAME RANK",
         ],
     ),
     (
         "users",
         AccessLevel::Admin,
-        &["users list", "users add [player]", "users remove [player]"],
+        &["users list: who is in", "users add NAME", "users remove NAME"],
     ),
-    ("destroy", AccessLevel::Admin, &["destroy"]),
+    (
+        "destroy",
+        AccessLevel::Admin,
+        &["destroy gun: gun only", "destroy: all of it"],
+    ),
 ];
 
 #[derive(Clone, Copy)]
@@ -156,29 +158,20 @@ impl<'a> Command<'a> {
     fn run(self, level: AccessLevel, platform: &Platform<'_>) -> Outcome<'a> {
         match self {
             Self::Help(None) => {
-                let mut lines: Vec<String> = vec![
-                    RULE.into(),
-                    "Listing commands".into(),
-                    RULE.into(),
-                    "Help command".into(),
-                ];
+                let mut lines: Vec<String> = vec!["= You can type =".into()];
                 for (_, need, uses) in HELP {
                     if level >= need {
                         lines.extend(uses.iter().map(|u| String::from(*u)));
                     }
                 }
-                lines.push(HELP_RULE.into());
                 Outcome::done(lines, None)
             }
             Self::Help(Some(topic)) => {
                 let mut lines = Vec::new();
                 for (prefix, need, uses) in HELP {
                     if level >= need && prefix.eq_ignore_ascii_case(topic) {
-                        lines.push(RULE.into());
-                        lines.push(format!("{topic} commands"));
-                        lines.push(RULE.into());
+                        lines.push(format!("= {prefix} ="));
                         lines.extend(uses.iter().map(|u| String::from(*u)));
-                        lines.push(RULE.into());
                     }
                 }
                 Outcome::done(lines, None)
@@ -192,18 +185,18 @@ impl<'a> Command<'a> {
                     .map(|u| u.username.clone())
                     .collect();
                 if owners.is_empty() {
-                    Outcome::done(vec!["No owners".into()], None)
+                    Outcome::done(vec!["Nobody runs this yet.".into()], None)
                 } else {
                     Outcome::done(owners, None)
                 }
             }
             Self::Get(Some(Get::Position)) => {
                 let [x, y, z] = platform.position;
-                Outcome::done(vec![format!("position: {x}x {y}y {z}z ")], None)
+                Outcome::done(vec![format!("At {x}, {y}, {z}")], None)
             }
-            Self::Get(Some(Get::Kills)) => Outcome::done(vec!["Not yet useable".into()], None),
+            Self::Get(Some(Get::Kills)) => Outcome::done(vec!["Kills aren't counted.".into()], None),
             Self::Access(Some(AccessWhat::Query)) => Outcome::done(
-                vec![format!("Access Level: {}", level.display_name())],
+                vec![format!("Your rank: {}", level.display_name())],
                 None,
             ),
             Self::Access(Some(AccessWhat::Set {
@@ -211,19 +204,18 @@ impl<'a> Command<'a> {
                 level: wanted,
             })) if level.is_admin() => set_access(user, wanted, platform),
             Self::Users(Some(UsersWhat::List)) => {
-                let mut lines: Vec<String> = vec!["".into(), "Listing Users".into()];
+                let mut lines: Vec<String> = vec!["People with access:".into()];
                 lines.extend(
                     platform
                         .users
                         .users()
                         .iter()
-                        .enumerate()
-                        .map(|(i, u)| format!(" {i}) {}", u.username)),
+                        .map(|u| format!("- {}", u.username)),
                 );
                 Outcome::done(lines, None)
             }
             Self::Users(Some(UsersWhat::Add(name))) => {
-                Outcome::done(vec![format!("Added: {name}")], Some(Action::AddUser(name)))
+                Outcome::done(vec![format!("Let in: {name}")], Some(Action::AddUser(name)))
             }
             Self::Users(Some(UsersWhat::Remove(name))) => {
                 let listed = platform
@@ -233,15 +225,15 @@ impl<'a> Command<'a> {
                     .any(|u| u.username.eq_ignore_ascii_case(name));
                 if listed {
                     Outcome::done(
-                        vec![format!("Removed: {name}")],
+                        vec![format!("Locked out: {name}")],
                         Some(Action::RemoveUser(name)),
                     )
                 } else {
-                    Outcome::done(vec![" User not found.".into()], None)
+                    Outcome::done(vec!["Nobody by that name.".into()], None)
                 }
             }
             Self::Destroy { turret_only: true } => {
-                Outcome::done(vec!["Destroyed Turret".into()], Some(Action::DestroyTurret))
+                Outcome::done(vec!["The gun is gone.".into()], Some(Action::DestroyTurret))
             }
             Self::Destroy { turret_only: false } => {
                 Outcome::done(Vec::new(), Some(Action::DestroyPlatform))
@@ -253,7 +245,7 @@ impl<'a> Command<'a> {
 
 fn set_access<'a>(user: &'a str, wanted: &str, platform: &Platform<'_>) -> Outcome<'a> {
     if user.eq_ignore_ascii_case("~root") {
-        return Outcome::unhandled(vec!["WIP".into()]);
+        return Outcome::unhandled(vec!["There is no root user.".into()]);
     }
     let current = platform.users.level_of(user);
     let new = AccessLevel::get(wanted);
@@ -262,7 +254,7 @@ fn set_access<'a>(user: &'a str, wanted: &str, platform: &Platform<'_>) -> Outco
         return Outcome::unhandled(Vec::new());
     }
     Outcome::done(
-        vec![format!("{user} set to {}", new.display_name())],
+        vec![format!("{user} is now {}", new.display_name())],
         Some(Action::SetAccess { user, level: new }),
     )
 }
@@ -325,7 +317,7 @@ impl Terminal {
         };
         let level = platform.users.level_of(sender);
         if level < command.required() {
-            self.push("Access Denied.");
+            self.push(DENIED);
             return None;
         }
         let outcome = command.run(level, platform);
@@ -399,7 +391,7 @@ mod tests {
         let list = users(&[("Cy", 1)]);
         let mut t = Terminal::default();
         t.enter("Cy", "users list", &platform(&list));
-        assert_eq!(t.lines()[1], "Access Denied.");
+        assert_eq!(t.lines()[1], DENIED);
         t.enter("Cy", "access set Cy admin", &platform(&list));
         assert_eq!(t.lines().last().map(String::as_str), Some(UNKNOWN));
     }
