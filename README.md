@@ -4,10 +4,12 @@ Explosives, missiles, radar and sentries.
 
 ## Screenshots
 
-![01_overview_front](screenshots/01_overview_front.jpg)
-![02_overview_back](screenshots/02_overview_back.png)
-![03_blocks_section_1](screenshots/03_blocks_section_1.jpg)
-![04_blocks_section_2](screenshots/04_blocks_section_2.png)
+![Missile launch](screenshots/01_missile_launch.jpg)
+![Launch pad](screenshots/02_launch_pad.jpg)
+![Nuclear missile](screenshots/03_nuclear_missile.jpg)
+![Turrets](screenshots/04_turrets.jpg)
+![Radar and emp tower](screenshots/05_radar_and_emp_tower.jpg)
+![Nuclear crater](screenshots/06_nuclear_crater.jpg)
 
 ## Installing
 
